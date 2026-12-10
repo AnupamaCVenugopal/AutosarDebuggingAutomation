@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AUTOSAR Daily Debug</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; line-height: 1.35; }
+    h1 { margin: 0 0 6px 0; }
+    .muted { color: #666; font-size: 13px; margin-bottom: 18px; }
+    .card { border: 1px solid #eee; border-radius: 12px; padding: 16px; margin: 14px 0; background: #fff; }
+    .mermaid { background: #fafafa; padding: 12px; border-radius: 10px; overflow-x: auto; }
+    pre.err { background:#fee; padding:12px; border-radius:10px; white-space:pre-wrap; border:1px solid #f4b4b4; }
+  </style>
+</head>
+<body>
+  <h1>AUTOSAR Daily Debug</h1>
+  <div class="muted">Customer: customerA • Date: 2026-12-10</div>
+
+  <div id="err"></div>
+
+  
+  <div class="card">
+    <h2>Baseline</h2>
+    <div class="mermaid">
+flowchart TD
+  Charging[Charging]
+  AwaitingBackendResponse[AwaitingBackendResponse]
+  ReportAccepted[ReportAccepted]
+  Charging --> AwaitingBackendResponse
+  AwaitingBackendResponse --> ReportAccepted
+
+  classDef grey fill:#D9D9D9,stroke:#2d2d2d,color:#000;
+  classDef red fill:#FF0000,stroke:#2d2d2d,color:#fff;
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>scenario_e679f522160648b6b077207d9851c8f4.mmd</h2>
+    <div class="mermaid">
+flowchart TD
+  Charging[Charging]
+  AwaitingBackendResponse[AwaitingBackendResponse]
+  ReportRejected[ReportRejected]
+  Charging --> AwaitingBackendResponse
+  AwaitingBackendResponse --> ReportRejected
+
+  classDef grey fill:#D9D9D9,stroke:#2d2d2d,color:#000;
+  classDef red fill:#FF0000,stroke:#2d2d2d,color:#fff;
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'base' });
+
+      const blocks = Array.from(document.querySelectorAll('.mermaid'));
+      for (let i = 0; i < blocks.length; i++) {
+        const src = (blocks[i].textContent || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .trim();
+
+        blocks[i].textContent = src;
+
+        try {
+          await mermaid.parse(src);
+        } catch (e) {
+          const pre = document.createElement('pre');
+          pre.className = 'err';
+          pre.textContent =
+            'Mermaid parse error in block ' + (i + 1) + ':\n\n' +
+            (e?.message || String(e)) +
+            '\n\n---\nBlock text:\n' + src;
+          document.getElementById('err').appendChild(pre);
+          return;
+        }
+      }
+
+      try {
+        await mermaid.run({ querySelector: '.mermaid' });
+      } catch (e) {
+        const pre = document.createElement('pre');
+        pre.className = 'err';
+        pre.textContent = 'Mermaid render error:\n' + String(e);
+        document.getElementById('err').appendChild(pre);
+      }
+    });
+  </script>
+</body>
+</html>
+
